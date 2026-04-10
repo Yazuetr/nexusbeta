@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Alpha | GitHub Ready</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --bg: #000; --primary: #FF0000; --surface: #121212; --border: #262626; --text: #fff; --dim: #8e8e8e; }
+        body, html { background: var(--bg); color: var(--text); font-family: -apple-system, sans-serif; margin: 0; padding: 0; height: 100vh; overflow: hidden; }
+        
+        /* TANGGAL ASUL PAG NAGTOUCH */
+        * {
+            -webkit-tap-highlight-color: transparent;
+            outline: none;
+        }
+
+        /* SCREENS */
+        .screen { display: none; height: 100vh; flex-direction: column; }
+        .active-screen { display: flex !important; }
+
+        /* LOGIN UI FIX */
+        .login-center { align-items: center; justify-content: center; padding: 20px; }
+        .logo { font-size: 3.2rem; font-weight: 900; margin-bottom: 40px; letter-spacing: -2px; }
+        .auth-card { background: var(--surface); width: 100%; max-width: 380px; padding: 30px; border-radius: 28px; border: 1px solid var(--border); text-align: center; }
+        .btn-auth { width: 100%; padding: 15px; border-radius: 14px; border: none; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: center; gap: 12px; cursor: pointer; transition: 0.2s; font-size: 1rem; }
+        .google { background: #fff; color: #000; }
+        .phone { background: #262626; color: #fff; }
+        .guest { background: transparent; color: var(--primary); border: 1px solid var(--primary); margin-top: 15px; }
+
+        /* APP LAYOUT */
+        .app-header { padding: 12px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: #000; position: sticky; top: 0; z-index: 100; }
+        .view { flex: 1; overflow-y: auto; padding-bottom: 90px; display: none; }
+        .active-view { display: block !important; }
+        .bottom-nav { position: fixed; bottom: 0; width: 100%; background: #000; border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 18px 0; z-index: 100; }
+        .nav-item { color: var(--dim); font-size: 1.5rem; cursor: pointer; }
+        .active-nav { color: #fff !important; }
+
+        /* FEED & POSTS */
+        .story-tray { display: flex; gap: 15px; padding: 15px; border-bottom: 1px solid #111; overflow-x: auto; scrollbar-width: none; }
+        .story-circle { width: 65px; height: 65px; border-radius: 50%; border: 2px solid var(--primary); flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: #1a1a1a; position: relative; }
+        .note-bubble { position: absolute; top: -5px; background: white; color: black; padding: 2px 8px; border-radius: 10px; font-size: 0.6rem; font-weight: bold; }
+        
+        .feed-post { border-bottom: 1px solid #111; padding-bottom: 15px; margin-top: 10px; }
+        .post-header { display: flex; align-items: center; padding: 10px 15px; gap: 10px; }
+        .post-av { width: 32px; height: 32px; border-radius: 50%; background: #333; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .post-img-container { width: 100%; background: #111; min-height: 300px; display: flex; align-items: center; justify-content: center; }
+        .post-img-container img { width: 100%; height: auto; }
+        .post-actions { padding: 12px 15px; display: flex; gap: 20px; font-size: 1.5rem; }
+        .liked { color: var(--primary) !important; }
+
+        /* PROFILE UI */
+        .profile-info { padding: 25px 20px; text-align: left; }
+        .profile-top { display: flex; align-items: center; gap: 30px; margin-bottom: 15px; }
+        .main-avatar { width: 85px; height: 85px; border-radius: 50%; border: 2px solid var(--primary); background: #222; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; overflow: hidden; }
+        .main-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .stats-box { display: flex; gap: 25px; text-align: center; }
+        .stat-num { display: block; font-weight: bold; font-size: 1.1rem; }
+        .stat-label { font-size: 0.8rem; color: var(--dim); }
+        .bio-section { margin-bottom: 20px; }
+        .profile-btn { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: #1c1c1c; color: #fff; font-weight: bold; cursor: pointer; }
+
+        /* SEARCH & FOLLOW */
+        .search-container { padding: 15px; }
+        .search-bar { background: #1c1c1c; border: none; border-radius: 10px; padding: 12px 15px; width: 100%; color: white; outline: none; box-sizing: border-box; }
+        .search-result-item { display: flex; align-items: center; justify-content: space-between; padding: 15px; border-bottom: 1px solid #111; }
+        .follow-btn-small { background: var(--primary); color: white; border: none; padding: 6px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+        .follow-btn-small.active { background: #262626; }
+
+        /* CHAT WINDOW */
+        #chat-window { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 1000; flex-direction: column; }
+        .chat-header { padding: 15px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 15px; }
+        .chat-body { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        .msg { padding: 8px 12px; border-radius: 12px; max-width: 70%; font-size: 0.9rem; }
+        .sent { background: var(--primary); align-self: flex-end; }
+        .received { background: #262626; align-self: flex-start; }
+
+        /* MODAL FIX */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 1000; align-items: center; justify-content: center; }
+        .modal-content { background: var(--surface); width: 85%; max-width: 350px; padding: 25px; border-radius: 20px; border: 1px solid var(--border); }
+        .modal input, .modal textarea { width: 100%; padding: 12px; background: #1c1c1c; border: 1px solid var(--border); border-radius: 8px; color: white; margin-bottom: 10px; box-sizing: border-box; }
+    </style>
+</head>
+<body>
+
+    <div id="screen-login" class="screen active-screen login-center">
+        <div class="logo">Nexus Alpha</div>
+        <div class="auth-card">
+            <button class="btn-auth google" onclick="login()">
+                <img src="https://www.gstatic.com/images/branding/product/2x/googleg_48dp.png" width="18"> Continue with Google
+            </button>
+            <button class="btn-auth phone" onclick="login()">
+                <i class="fa-solid fa-phone"></i> Use Mobile Number
+            </button>
+            <button class="btn-auth guest" onclick="login()">Guest Account</button>
+        </div>
+    </div>
+
+    <div id="screen-app" class="screen">
+        <div class="app-header">
+            <h1 id="header-title">Nexus Alpha</h1>
+            <div style="display:flex; gap:20px; font-size: 1.3rem;">
+                <i class="fa-regular fa-square-plus" onclick="openPostModal()"></i>
+                <i class="fa-regular fa-paper-plane" onclick="nav('inbox')"></i>
+            </div>
+        </div>
+
+        <div id="v-home" class="view active-view">
+            <div class="story-tray">
+                <div class="story-circle"><div class="note-bubble">G?</div><i class="fa-solid fa-plus"></i></div>
+                <div class="story-circle"><i class="fa-solid fa-user"></i></div>
+                <div class="story-circle"><i class="fa-solid fa-user"></i></div>
+            </div>
+            <div id="feed-container">
+                <div class="feed-post">
+                    <div class="post-header"><div class="post-av"><i class="fa-solid fa-robot"></i></div><strong>nexus_official</strong></div>
+                    <div class="post-img-container"><i class="fa-solid fa-bolt fa-3x" style="color:#222"></i></div>
+                    <div class="post-actions">
+                        <i class="fa-regular fa-heart" onclick="this.classList.toggle('fa-solid'); this.classList.toggle('liked')"></i>
+                        <i class="fa-regular fa-comment"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="v-search" class="view">
+            <div class="search-container"><input type="text" class="search-bar" placeholder="Search or ask AI..." oninput="handleSearch(this.value)"></div>
+            <div id="search-results-list"></div>
+        </div>
+
+        <div id="v-profile" class="view">
+            <div class="profile-info">
+                <div class="profile-top">
+                    <div class="main-avatar" id="profile-pic-container"><i class="fa-solid fa-user"></i></div>
+                    <div class="stats-box">
+                        <div class="stat-item"><span class="stat-num" id="p-post-count">0</span><span class="stat-label">Posts</span></div>
+                        <div class="stat-item"><span class="stat-num">0</span><span class="stat-label">Followers</span></div>
+                        <div class="stat-item"><span class="stat-num">0</span><span class="stat-label">Following</span></div>
+                    </div>
+                </div>
+                <div class="bio-section">
+                    <strong id="p-display-name">@guest_user</strong>
+                    <p id="p-bio" style="margin: 5px 0; font-size: 0.9rem; color: var(--dim);">No bio yet.</p>
+                </div>
+                <button class="profile-btn" onclick="openEditModal()">Edit Profile</button>
+            </div>
+        </div>
+        
+        <div id="v-inbox" class="view">
+            <h3 style="padding:15px">Messages</h3>
+            <div id="inbox-content">
+                <div style="padding:20px; text-align:center; color:var(--dim)">Follow someone from Search to start a chat.</div>
+            </div>
+        </div>
+
+        <div id="chat-window">
+            <div class="chat-header">
+                <i class="fa-solid fa-arrow-left" onclick="closeChat()"></i>
+                <strong id="chat-target-name">User</strong>
+            </div>
+            <div class="chat-body" id="chat-body-msgs"></div>
+            <div class="search-container" style="display:flex; gap:10px;">
+                <input type="text" id="chat-input" class="search-bar" placeholder="Message..." style="flex:1" onkeydown="if(event.key=='Enter') sendChat()">
+                <button onclick="sendChat()" style="background:none; border:none; color:var(--primary); font-weight:bold;">Send</button>
+            </div>
+        </div>
+
+        <div class="bottom-nav">
+            <i class="fa-solid fa-house nav-item active-nav" onclick="nav('home', this)"></i>
+            <i class="fa-solid fa-magnifying-glass nav-item" onclick="nav('search', this)"></i>
+            <i class="fa-solid fa-circle-user nav-item" onclick="nav('profile', this)"></i>
+        </div>
+    </div>
+
+    <div id="postModal" class="modal">
+        <div class="modal-content">
+            <h3>New Post</h3>
+            <input type="file" id="postFile" accept="image/*" onchange="previewPost(this)">
+            <div id="postPreview" style="margin:10px 0; display:none"><img id="prevImg" style="width:100%; border-radius:10px;"></div>
+            <button class="btn-auth phone" onclick="submitPost()" style="background:red; width:100%">Post Now</button>
+            <button class="profile-btn" onclick="closeModal('postModal')" style="margin-top:10px">Cancel</button>
+        </div>
+    </div>
+
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <h3>Edit Profile</h3>
+            <p style="font-size:0.8rem; color:var(--dim)">Profile Picture:</p>
+            <input type="file" id="editPic" accept="image/*">
+            <input type="text" id="editName" placeholder="Username (@...)">
+            <textarea id="editBio" placeholder="Bio" rows="3"></textarea>
+            <button class="btn-auth google" onclick="saveProfile()" style="width:100%">Save Changes</button>
+            <button class="profile-btn" onclick="closeModal('editModal')" style="margin-top:10px">Cancel</button>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+    <script>
+        // 1. LOGIN FUNCTION FIRST
+        function login() {
+            document.getElementById('screen-login').classList.remove('active-screen');
+            document.getElementById('screen-app').classList.add('active-screen');
+        }
+
+        // 2. FIREBASE CONFIG
+        const firebaseConfig = {
+            apiKey: "AIzaSyAOVoroMRCKIAW2t6EvRfgOsL9k706GFM0",
+            authDomain: "nexusalpha-f3d33.firebaseapp.com",
+            projectId: "nexusalpha-f3d33",
+            storageBucket: "nexusalpha-f3d33.firebasestorage.app",
+            messagingSenderId: "772443284234",
+            appId: "1:772443284234:web:319dcd72efc18a8db190f3"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        let postImgData = "";
+        let postCount = 0;
+        let followedUsers = [];
+
+        function nav(t, el) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active-view'));
+            document.getElementById('v-' + t).classList.add('active-view');
+            if(el) {
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active-nav'));
+                el.classList.add('active-nav');
+            }
+            document.getElementById('header-title').innerText = t === 'profile' ? 'Profile' : 'Nexus Alpha';
+        }
+
+        /* SEARCH & FOLLOW LOGIC */
+        function handleSearch(val) {
+            const list = document.getElementById('search-results-list');
+            if(!val) { list.innerHTML = ""; return; }
+            list.innerHTML = `
+                <div class="search-result-item">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <div class="post-av"><i class="fa-solid fa-robot"></i></div>
+                        <strong>nexus_bot</strong>
+                    </div>
+                    <button class="follow-btn-small ${followedUsers.includes('nexus_bot') ? 'active' : ''}" onclick="toggleFollow('nexus_bot', this)">
+                        ${followedUsers.includes('nexus_bot') ? 'Following' : 'Follow'}
+                    </button>
+                </div>`;
+        }
+
+        function toggleFollow(user, btn) {
+            if(!followedUsers.includes(user)) {
+                followedUsers.push(user);
+                btn.innerText = "Following";
+                btn.classList.add('active');
+            } else {
+                followedUsers = followedUsers.filter(u => u !== user);
+                btn.innerText = "Follow";
+                btn.classList.remove('active');
+            }
+            updateInbox();
+        }
+
+        function updateInbox() {
+            const container = document.getElementById('inbox-content');
+            if(followedUsers.length === 0) {
+                container.innerHTML = `<div style="padding:20px; text-align:center; color:var(--dim)">Follow someone from Search to start a chat.</div>`;
+                return;
+            }
+            container.innerHTML = "";
+            followedUsers.forEach(user => {
+                container.innerHTML += `
+                    <div class="search-result-item" onclick="openChat('${user}')">
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <div class="post-av"><i class="fa-solid fa-user"></i></div>
+                            <strong>${user}</strong>
+                        </div>
+                        <i class="fa-solid fa-chevron-right" style="color:var(--dim)"></i>
+                    </div>`;
+            });
+        }
+
+        /* CHAT LOGIC */
+        function openChat(user) {
+            document.getElementById('chat-target-name').innerText = user;
+            document.getElementById('chat-window').style.display = 'flex';
+        }
+        function closeChat() { document.getElementById('chat-window').style.display = 'none'; }
+        function sendChat() {
+            const input = document.getElementById('chat-input');
+            if(!input.value) return;
+            const body = document.getElementById('chat-body-msgs');
+            body.innerHTML += `<div class="msg sent">${input.value}</div>`;
+            input.value = "";
+            body.scrollTop = body.scrollHeight;
+            setTimeout(() => {
+                body.innerHTML += `<div class="msg received">G! Solid logic 'to.</div>`;
+                body.scrollTop = body.scrollHeight;
+            }, 600);
+        }
+
+        /* POST LOGIC */
+        function openPostModal() { document.getElementById('postModal').style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        
+        function previewPost(input) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                postImgData = e.target.result;
+                document.getElementById('prevImg').src = postImgData;
+                document.getElementById('postPreview').style.display = 'block';
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+
+        function submitPost() {
+            if(!postImgData) return alert("Select an image!");
+            const postHTML = `
+                <div class="feed-post">
+                    <div class="post-header"><div class="post-av"><i class="fa-solid fa-user"></i></div><strong>You</strong></div>
+                    <div class="post-img-container"><img src="${postImgData}"></div>
+                    <div class="post-actions">
+                        <i class="fa-regular fa-heart" onclick="this.classList.toggle('fa-solid'); this.classList.toggle('liked')"></i>
+                        <i class="fa-regular fa-comment"></i>
+                    </div>
+                </div>`;
+            document.getElementById('feed-container').insertAdjacentHTML('afterbegin', postHTML);
+            postCount++;
+            document.getElementById('p-post-count').innerText = postCount;
+            closeModal('postModal');
+            postImgData = "";
+            nav('home');
+        }
+
+        /* PROFILE LOGIC */
+        function openEditModal() { document.getElementById('editModal').style.display = 'flex'; }
+        function saveProfile() {
+            const name = document.getElementById('editName').value;
+            const bio = document.getElementById('editBio').value;
+            const picInput = document.getElementById('editPic');
+            
+            if(name) document.getElementById('p-display-name').innerText = name.startsWith('@') ? name : '@' + name;
+            if(bio) document.getElementById('p-bio').innerText = bio;
+            
+            if(picInput.files && picInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    document.getElementById('profile-pic-container').innerHTML = `<img src="${e.target.result}">`;
+                };
+                reader.readAsDataURL(picInput.files[0]);
+            }
+            
+            closeModal('editModal');
+        }
+    </script>
+</body>
+                  </html>
+  
